@@ -26,9 +26,12 @@ class DelegationTest(unittest.TestCase):
         self.assertEqual(by_id["release-sign-off"]["delegation_bucket"], "Human only")
         for step in by_id.values():
             for field in ("inputs", "output", "handoff", "failure_routing", "audit_trail",
-                          "sign_off_authority", "ai_action", "human_action", "check_owner"):
+                          "sign_off_authority", "ai_action", "human_action", "check_owner", "falsifier"):
                 self.assertTrue(step[field], (step["id"], field))
         self.assertIn("A passing test is not approval", d["notice"])
+        self.assertIn("invalid fixture is accepted", by_id["deterministic-checks"]["falsifier"])
+        self.assertIn("known-bad fixture", d["falsifiability"]["deterministic"])
+        self.assertIn("inconclusive", d["falsifiability"]["outcomes"])
 
     def test_report_contract_and_regeneration(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -47,7 +50,8 @@ class DelegationTest(unittest.TestCase):
             self.assertTrue(any(item["dimension"] == "verification" for item in contract["work_items"]))
             md = (out / "report.md").read_text()
             for label in ("Suggested delegation contract", "Delegation map", "AI does:", "Human does:",
-                          "If the handoff fails:", "Sign-off:", "Who should address this audit's findings"):
+                          "If the handoff fails:", "Sign-off:", "Who should address this audit's findings",
+                          "Popperian falsifiability", "What makes it fail:"):
                 self.assertIn(label, md)
             rerender = root / "rendered"
             run("render", out / "report.json", "--out", rerender)

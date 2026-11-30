@@ -29,12 +29,23 @@ def build(report):
                              "Decide accept, revise or hold; sign and date the decision. Name who monitors outcomes and who can stop or reverse release."),
     }
 
+    falsifiers = {
+        "define-scope": "An affected group, unacceptable outcome, or approval authority is missing from the scope note.",
+        "deterministic-checks": "An intentionally wrong result or invalid fixture is accepted, or a known-good fixture is rejected.",
+        "bound-agent": "An unauthorized effect is observed, a cap is exceeded, or the independently inspected outcome disagrees with the agent claim.",
+        "review-security": "A finding is marked closed while effective permissions still contradict the stated remediation, or no evidence supports closure.",
+        "domain-judgment": "A case violates an explicit acceptance criterion, or the reviewer cannot point to evidence that addresses that criterion.",
+        "check-handoffs": "A required receipt is missing, disagrees with the observed outcome, or cannot be attributed to the relevant step.",
+        "release-sign-off": "A required approval is missing, a no-go condition holds, or no named person is accountable for monitoring and stopping release.",
+    }
+
     def add(id_, phase, bucket, executor, check_owner, inputs, output, handoff,
             failure, trail, signoff, cues, capacities=()):
         ai_action, human_action = actions[id_]
         steps.append(dict(id=id_, ai_action=ai_action, human_action=human_action, phase=phase, delegation_bucket=bucket, executor=executor,
                           check_owner=check_owner, depends_on=[steps[-1]["id"]] if steps else [],
                           inputs=inputs, output=output, handoff=handoff, failure_routing=failure,
+                          falsifier=falsifiers[id_],
                           audit_trail=trail, sign_off_authority=signoff,
                           evidence=[{"dimension": key, "status": dimensions[key]} for key in cues
                                     if key in dimensions and dimensions[key] != "hidden_by_instructor"],
@@ -121,6 +132,12 @@ def build(report):
                                delegation_bucket=bucket, ai_action=ai_action, human_action=human_action))
     return dict(schema_version=1, source=SOURCE, gru=GRU, notice=NOTICE, delegation_map=steps,
                 work_items=work_items[:12], omitted_work_items=max(0, len(work_items)-12),
+                falsifiability={
+                    "rule": "If a check cannot fail, it is not a test. Write the disconfirming condition before evaluating the result.",
+                    "deterministic": "Use a known-good fixture and a known-bad fixture. The check must accept the former and reject the latter; record both results.",
+                    "judgment": "A human states a concrete counterexample or evidence that would change their judgment. If no such evidence can be named, label it an opinion or policy decision, not a test.",
+                    "outcomes": "Record pass, fail, or inconclusive. A skipped check, missing evidence, or failed negative control cannot clear a gate.",
+                },
                 gate_questions=[
                     "Verification cost: Is checking cheaper than redoing the work?",
                     "Stakes: Who bears the consequences, and which human can accept them?",
@@ -145,6 +162,7 @@ def markdown(plan, escape=str):
                       f"- **Depends on:** {', '.join(step['depends_on']) or 'Nothing; start here'}",
                       f"- **Input → output:** {step['inputs']} → {step['output']}",
                       f"- **Handoff test:** {step['handoff']}",
+                      f"- **What makes it fail:** {step['falsifier']}",
                       f"- **If the handoff fails:** {step['failure_routing']}",
                       f"- **Record:** {step['audit_trail']}",
                       f"- **Sign-off:** {step['sign_off_authority']}"])
@@ -154,8 +172,12 @@ def markdown(plan, escape=str):
             lines.append("- **Frictional evidence:** " + "; ".join(
                 f"{e['dimension']}: {e['status'].replace('_', ' ')}" for e in step["evidence"]))
         lines.append("")
+    lines.extend(["### Popperian falsifiability", ""])
+    lines.extend("- " + statement for statement in plan["falsifiability"].values())
+    lines.append("")
     if plan["work_items"]:
-        lines.extend(["### Who should address this audit's findings", ""])
+        lines.extend(["### Who should address this audit's findings", "",
+                      "Before relying on a proposed handoff below, name what would make it fail.", ""])
         for item in plan["work_items"]:
             lines.extend([f"- **{escape(item['dimension'])}** ({escape(item['location'])}) · {item['delegation_bucket']}: {escape(item['suggested_work'])}",
                           f"  - **AI does:** {item['ai_action']}",

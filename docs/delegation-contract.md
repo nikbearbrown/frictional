@@ -33,3 +33,14 @@ for review rather than proving over- or under-trust.
 The report doesn't run these tasks, infer the owner, validate approval, or score
 anyone's learning. The role recommendations are defaults to confirm, not runtime
 permissions. Scope gaps stay open until a person resolves them.
+
+## Popperian falsifiability: make failure possible
+
+Every suggested gate names the condition that would stop the handoff. For a
+deterministic check, keep a known-good case and a known-bad case, and confirm
+the check accepts one and rejects the other. A Python assertion that passes
+even when you deliberately provide an incorrect result is not reliable
+evidence. For judgment, name a concrete counterexample or evidence that would
+change the human's decision. If no result could change the decision, call it a
+policy choice or an opinion, not a test. Record pass, fail, or inconclusive;
+missing evidence and untested conditions do not clear a gate.
