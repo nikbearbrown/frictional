@@ -99,3 +99,13 @@ Use only the trusted Frictional checkout and write to a separate authorized outp
 ## Deliver and stop
 
 Lead with the artifact snapshot and coverage, followed by concrete, source-linked findings, counterevidence, and next checks that would resolve uncertainty. Keep artifact and process observations distinct. A missing datum is a request for better evidence, not a failure of the person. Use redacted, minimum-necessary evidence only. Return the report solely to the authorized destination; do not publish, score, file an integrity report, or contact contributors or instructors automatically.
+
+## Optional defensive security pass
+
+Use `frictional security TARGET --out OUT` for a local read-only security review, or
+`frictional audit TARGET --security --out OUT` to add its evidence to the usual audit.
+Keep the output outside the target. Do not add `--run` for this task. Report static
+review leads separately from verified findings and learning evidence. Never publish
+raw findings, excerpts, secrets, or private paths without owner review. For agent
+workflows, trace tool scope, human approval, destinations, and denied paths with a
+human reviewer; an export alone does not prove a control works.

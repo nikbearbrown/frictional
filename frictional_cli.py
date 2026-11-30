@@ -118,7 +118,7 @@ def hidden_ids(path: Path | None) -> set[str]:
         return set()
     data = read_object(path)
     hide = data.get("hide")
-    if not isinstance(hide, list) or any(not isinstance(x, str) or x not in (*ARTIFACT, *PROCESS) for x in hide):
+    if not isinstance(hide, list) or any(not isinstance(x, str) or x not in (*ARTIFACT, *PROCESS, "security-review") for x in hide):
         raise ValueError("Profile 'hide' must list known dimension IDs.")
     return set(hide)
 
@@ -354,7 +354,7 @@ def rule_steps(dims: list[dict], receipt: dict | None, out: Path | None = None,
 
 def audit_folder(root: Path, target: dict, supplied: dict, starter: Path | None, deadline: str | None,
                  hide: set[str], run: dict | None = None, mode: str = "student", out: Path | None = None,
-                 notes_out: list | None = None) -> dict:
+                 notes_out: list | None = None, security: bool = False) -> dict:
     """Collect evidence. run: None, or {"spec": dict|None, "history": int} to run inside a container.
     notes_out, if given, receives instructor-only notes (never part of the report)."""
     from process_evidence import collect
@@ -377,13 +377,29 @@ def audit_folder(root: Path, target: dict, supplied: dict, starter: Path | None,
     limits = LIMITS.copy()
     if receipt is not None:
         limits[1] = RAN
+    security_report = None
+    if security and "security-review" not in hide:
+        from security_review import collect as security_collect, LIMIT
+        security_report = security_collect(root)
+        limits.append(LIMIT)
     dims = []
     steps, notes = [], []
-    for family, ids in (("artifact", ARTIFACT), ("process", PROCESS)):
+    artifact_ids = (*ARTIFACT, "security-review") if security else ARTIFACT
+    for family, ids in (("artifact", artifact_ids), ("process", PROCESS)):
         for dim_id in ids:
             row = dict(id=dim_id, family=family, version=1, status="not_assessed", facts=[], interpretations=[])
             if dim_id in hide:
                 row["status"] = "hidden_by_instructor"
+            elif dim_id == "security-review":
+                if security_report is None:
+                    continue  # Preserve the default report's shape.
+                from security_review import ALTERNATIVE, coverage_summary
+                row["status"] = "reported"
+                row["facts"].append(fact(coverage_summary(security_report), "Security review coverage", ALTERNATIVE))
+                for item in security_report["findings"]:
+                    row["facts"].append(fact(f"{item['id']}: {item['title']}", item["locator"], ALTERNATIVE))
+                    steps.append(dict(priority="P2", dimension=dim_id, locator=item["locator"],
+                                      change=item["remediation"], check=item["check"]))
             elif family == "process":
                 process = found.get(dim_id, {"status": "no_evidence", "facts": []})
                 steps.extend(process.get("next_steps", []))
@@ -533,6 +549,7 @@ def main(argv=None) -> int:
     audit = subs.add_parser("audit", help="inspect a local directory or a GitHub URL")
     audit.add_argument("target")
     audit.add_argument("--out", type=Path, required=True)
+    audit.add_argument("--security", action="store_true", help="add the offline security review dimension")
     audit.add_argument("--ref", help="full commit SHA for a GitHub URL")
     audit.add_argument("--history-depth", type=int, default=100, help="GitHub fetch depth, 1–500 (default 100)")
     audit.add_argument("--evidence", type=Path, help="optional bounded normalized JSON, never raw LMS/chat exports")
@@ -555,6 +572,9 @@ def main(argv=None) -> int:
     subs.add_parser("probe", add_help=False,
                     help="in-class probes from a project's own code: make, references, freeze, receipts "
                          "(see MEASUREMENT.md, Probe receipts)")
+    sec = subs.add_parser("security", help="review a local project without running anything")
+    sec.add_argument("target", type=Path)
+    sec.add_argument("--out", type=Path, required=True, help="new output directory outside the project")
     val = subs.add_parser("validate", help="validate a Frictional report JSON")
     val.add_argument("report", type=Path)
     ren = subs.add_parser("render", help="render a validated report to a new directory")
@@ -573,6 +593,21 @@ def main(argv=None) -> int:
             return 0
         if args.out.expanduser().exists() or args.out.expanduser().is_symlink():
             raise ValueError("Choose a new output directory; Frictional will not overwrite.")
+        if args.action == "security":
+            from security_review import collect as security_collect, render as render_security
+            target = args.target.expanduser()
+            if target.is_symlink() or not target.is_dir():
+                raise ValueError("Security target must be a normal local directory.")
+            root = target.resolve(strict=True)
+            out = args.out.expanduser().resolve()
+            if within_tree(out, root):
+                raise ValueError("Choose an output directory outside the reviewed project.")
+            review = security_collect(root)
+            out.mkdir(mode=0o700)
+            (out / "security.json").write_text(json.dumps(review, indent=2) + "\n", encoding="utf-8")
+            (out / "security.md").write_text(render_security(review), encoding="utf-8")
+            print("Wrote security.md and security.json. Review the findings before sharing.")
+            return 0
         if args.action == "run":
             return run_only(args)
         if not 0 <= args.run_history <= 50:
@@ -621,7 +656,7 @@ def main(argv=None) -> int:
                     out.mkdir(mode=0o700)
                 report = audit_folder(root, {"name": repo, "kind": "github", "source": source, "revision": sha,
                                              "snapshot": f"Fetched to depth at most {args.history_depth}; not all branches."},
-                                      supplied, starter, args.deadline, hide, run=run, mode=args.mode, out=out, notes_out=notes)
+                                      supplied, starter, args.deadline, hide, run=run, mode=args.mode, out=out, notes_out=notes, security=args.security)
         else:
             if "://" in args.target or args.ref:
                 raise ValueError("Use a local directory or a canonical GitHub repository URL; --ref is remote-only.")
@@ -639,7 +674,7 @@ def main(argv=None) -> int:
                 out.mkdir(mode=0o700)
             report = audit_folder(root, {"name": safe_text(root.name), "kind": "folder", "revision": revision,
                                          "snapshot": "Working directory; may differ from Git HEAD."},
-                                  supplied, starter, args.deadline, hide, run=run, mode=args.mode, out=out, notes_out=notes)
+                                  supplied, starter, args.deadline, hide, run=run, mode=args.mode, out=out, notes_out=notes, security=args.security)
         write_reports(report, out)
         written = "report.md and report.json"
         if args.mode == "instructor":

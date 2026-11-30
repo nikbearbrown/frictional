@@ -248,3 +248,11 @@ Frictional is based on Nik Bear Brown's STEM Project Review implementation at `a
 ```sh
 python3 -B -m unittest discover -v
 ```
+
+## Defensive security review
+
+Run `frictional security ./project --out ./security-review` for a standalone local review,
+or add `--security` to the usual `frictional audit` command. It reports static risk signals
+from agent workflows, CI, Compose and Python, with a location and a suggested verification step.
+It does not run the project or assign a security or learning score.
+See the [security review guide](docs/security-review.md) for coverage and limitations.
