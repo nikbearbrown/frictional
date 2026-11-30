@@ -109,3 +109,22 @@ review leads separately from verified findings and learning evidence. Never publ
 raw findings, excerpts, secrets, or private paths without owner review. For agent
 workflows, trace tool scope, human approval, destinations, and denied paths with a
 human reviewer; an export alone does not prove a control works.
+
+For agentic projects, include `--agentic` unless the model-enabled n8n
+export already triggers the checklist. Cover all 32 terms from
+[Key Terms: Validating Agentic AI](https://www.youtube.com/watch?v=l1E3zYOnPDQ).
+Start with blast radius: intended scope, observed reach and independently
+checked limits for each consequential operation. Separate evidence from
+the agent's own claims. Treat unmet or unexamined checks as gaps or unknowns,
+not a score; do not use live targets, credentials, or private payloads to
+fill gaps. See the repository's `docs/security-review.md` for the optional
+minimized evidence format.
+
+## Suggested delegation contract
+
+Read the delegation map in `delegation.json` and the suggested contract in
+`report.md`. Explain the exact AI action and exact human action for each
+recommended handoff. AI can execute deterministic checks and record receipts.
+Judgment, deciding stakes, responsibility, and signature stay with people.
+Treat the named role as a placeholder until the audit runner identifies the
+accountable person; do not infer approval from a passing check.

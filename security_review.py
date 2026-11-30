@@ -42,8 +42,14 @@ LIMIT = ("Review leads, not verified vulnerabilities. No project code, workflow,
 ALTERNATIVE = "The file may be a template, or an effective control may be configured outside this snapshot."
 
 
+def is_workflow_candidate(path: str) -> bool:
+    parts = path.lower().split("/")
+    return parts[-1].endswith(".json") and (
+        "workflow" in parts[-1] or any(p in {"workflows", "n8n"} for p in parts[:-1]))
+
+
 def collect(root: Path) -> dict:
-    counts = dict(entries=0, files=0, unreadable=0, skipped=0, workflow_exports=0, ci_files=0, container_files=0, python_files=0)
+    counts = dict(entries=0, files=0, unreadable=0, skipped=0, workflow_exports=0, ci_files=0, container_files=0, python_files=0, agentic_exports=0)
     issues = set()
     limited = False
 
@@ -68,8 +74,7 @@ def collect(root: Path) -> dict:
         ci = path.startswith(".github/workflows/") and low.endswith((".yml", ".yaml"))
         container = low in {"compose.yml", "compose.yaml", "docker-compose.yml", "docker-compose.yaml"}
         # Read candidate workflow JSON only, not arbitrary JSON or credential dumps.
-        flow = low.endswith(".json") and (
-            "workflow" in low or any(p.lower() in {"workflows", "n8n"} for p in path.split("/")[:-1]))
+        flow = is_workflow_candidate(path)
         python = low.endswith(".py")
         if not (ci or container or flow or python):
             return
@@ -144,6 +149,7 @@ def collect(root: Path) -> dict:
             "toolworkflow", "mysql", "discord", "s3", "notion", "mcpclienttool",
         })
         code = bool(types & {"code", "function", "functionitem", "executecommand", "toolcode"})
+        counts["agentic_exports"] += int(bool(types & {"agent", "toolagent"}) or (agent and (external or code)))
         if obj.get("active") is True or types & {"scheduletrigger", "cron", "webhook"}:
             add("SEC-03", path)
         if agent and (external or code):
@@ -222,4 +228,7 @@ def render(review):
         # Use plain text in an indented code block for untrusted path characters.
         lines.extend([f"## {item['id']}: {item['title']}", "", f"    {item['locator']}", "",
                       item["remediation"], "", "Verify: " + item["check"], ""])
+    if "agentic_validation" in review:
+        from agentic_review import markdown
+        lines.append(markdown(review["agentic_validation"]))
     return "\n".join(lines) + "\n"

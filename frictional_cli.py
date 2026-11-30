@@ -118,7 +118,7 @@ def hidden_ids(path: Path | None) -> set[str]:
         return set()
     data = read_object(path)
     hide = data.get("hide")
-    if not isinstance(hide, list) or any(not isinstance(x, str) or x not in (*ARTIFACT, *PROCESS, "security-review") for x in hide):
+    if not isinstance(hide, list) or any(not isinstance(x, str) or x not in (*ARTIFACT, *PROCESS, "security-review", "agentic-validation") for x in hide):
         raise ValueError("Profile 'hide' must list known dimension IDs.")
     return set(hide)
 
@@ -354,7 +354,8 @@ def rule_steps(dims: list[dict], receipt: dict | None, out: Path | None = None,
 
 def audit_folder(root: Path, target: dict, supplied: dict, starter: Path | None, deadline: str | None,
                  hide: set[str], run: dict | None = None, mode: str = "student", out: Path | None = None,
-                 notes_out: list | None = None, security: bool = False) -> dict:
+                 notes_out: list | None = None, security: bool = False,
+                 agentic: bool = False, agentic_evidence: dict | None = None) -> dict:
     """Collect evidence. run: None, or {"spec": dict|None, "history": int} to run inside a container.
     notes_out, if given, receives instructor-only notes (never part of the report)."""
     from process_evidence import collect
@@ -377,14 +378,29 @@ def audit_folder(root: Path, target: dict, supplied: dict, starter: Path | None,
     limits = LIMITS.copy()
     if receipt is not None:
         limits[1] = RAN
+    import agentic_review
+    from security_review import collect as security_collect, is_workflow_candidate, LIMIT
     security_report = None
-    if security and "security-review" not in hide:
-        from security_review import collect as security_collect, LIMIT
+    requested_agentic = agentic or agentic_evidence is not None
+    auto_agentic = agentic_review.DIMENSION not in hide and any(
+        is_workflow_candidate(name) for name in context.get("files", {}))
+    if (security and "security-review" not in hide) or auto_agentic:
         security_report = security_collect(root)
+    detected_agentic = bool(security_report and security_report["coverage"]["agentic_exports"])
+    include_agentic = requested_agentic or detected_agentic
+    agentic_report = None
+    if include_agentic and agentic_review.DIMENSION not in hide:
+        agentic_report = agentic_review.build(agentic_evidence)
+        limits.append(agentic_review.LIMIT)
+    if security and security_report is not None and "security-review" not in hide:
         limits.append(LIMIT)
     dims = []
     steps, notes = [], []
-    artifact_ids = (*ARTIFACT, "security-review") if security else ARTIFACT
+    artifact_ids = list(ARTIFACT)
+    if security:
+        artifact_ids.append("security-review")
+    if include_agentic:
+        artifact_ids.append(agentic_review.DIMENSION)
     for family, ids in (("artifact", artifact_ids), ("process", PROCESS)):
         for dim_id in ids:
             row = dict(id=dim_id, family=family, version=1, status="not_assessed", facts=[], interpretations=[])
@@ -400,6 +416,20 @@ def audit_folder(root: Path, target: dict, supplied: dict, starter: Path | None,
                     row["facts"].append(fact(f"{item['id']}: {item['title']}", item["locator"], ALTERNATIVE))
                     steps.append(dict(priority="P2", dimension=dim_id, locator=item["locator"],
                                       change=item["remediation"], check=item["check"]))
+            elif dim_id == agentic_review.DIMENSION:
+                row["status"] = "reported"
+                row["facts"].append(fact(
+                    ("Matched one or more model-enabled n8n exports; configured nodes are not runtime evidence."
+                     if detected_agentic else "Agentic review explicitly requested; tool execution was not inferred."),
+                    "Review scope", agentic_review.ALTERNATIVE))
+                for line in agentic_review.reach_lines(agentic_report):
+                    row["facts"].append(fact(line, "Blast radius", agentic_review.ALTERNATIVE))
+                for group in agentic_report["groups"]:
+                    for item in group["checks"]:
+                        row["facts"].append(fact(agentic_review.describe(item), group["group"] + " / " + item["id"], agentic_review.ALTERNATIVE))
+                steps.append(dict(priority="P2", dimension=dim_id, locator="Blast radius",
+                                  change="Inventory intended and effective reach, then verify high-impact approvals, enforced limits and destination outcomes.",
+                                  check="Use independent receipts in an approved synthetic environment and record residual unknowns."))
             elif family == "process":
                 process = found.get(dim_id, {"status": "no_evidence", "facts": []})
                 steps.extend(process.get("next_steps", []))
@@ -549,6 +579,11 @@ def main(argv=None) -> int:
     audit = subs.add_parser("audit", help="inspect a local directory or a GitHub URL")
     audit.add_argument("target")
     audit.add_argument("--out", type=Path, required=True)
+    def agentic_flags(command):
+        command.add_argument("--agentic", action="store_true", help="include the 32-term agentic review")
+        command.add_argument("--agentic-evidence", type=Path, help="explicitly supplied, minimized checklist evidence JSON")
+
+    agentic_flags(audit)
     audit.add_argument("--security", action="store_true", help="add the offline security review dimension")
     audit.add_argument("--ref", help="full commit SHA for a GitHub URL")
     audit.add_argument("--history-depth", type=int, default=100, help="GitHub fetch depth, 1–500 (default 100)")
@@ -573,6 +608,7 @@ def main(argv=None) -> int:
                     help="in-class probes from a project's own code: make, references, freeze, receipts "
                          "(see MEASUREMENT.md, Probe receipts)")
     sec = subs.add_parser("security", help="review a local project without running anything")
+    agentic_flags(sec)
     sec.add_argument("target", type=Path)
     sec.add_argument("--out", type=Path, required=True, help="new output directory outside the project")
     val = subs.add_parser("validate", help="validate a Frictional report JSON")
@@ -587,12 +623,16 @@ def main(argv=None) -> int:
             validate_report(report)
             if args.action == "render":
                 write_reports(report, args.out.expanduser())
-                print("Rendered report.md and report.json.")
+                print("Rendered report.md and report.json" + (", plus delegation.json." if report["schema_version"] == 2 else "."))
             else:
                 print("Valid Frictional report.")
             return 0
         if args.out.expanduser().exists() or args.out.expanduser().is_symlink():
             raise ValueError("Choose a new output directory; Frictional will not overwrite.")
+        agentic_evidence = None
+        if args.action in {"security", "audit"} and args.agentic_evidence is not None:
+            from agentic_review import validate as validate_agentic
+            agentic_evidence = validate_agentic(read_object(args.agentic_evidence))
         if args.action == "security":
             from security_review import collect as security_collect, render as render_security
             target = args.target.expanduser()
@@ -603,6 +643,9 @@ def main(argv=None) -> int:
             if within_tree(out, root):
                 raise ValueError("Choose an output directory outside the reviewed project.")
             review = security_collect(root)
+            if args.agentic or agentic_evidence is not None or review["coverage"]["agentic_exports"]:
+                from agentic_review import build as build_agentic
+                review["agentic_validation"] = build_agentic(agentic_evidence)
             out.mkdir(mode=0o700)
             (out / "security.json").write_text(json.dumps(review, indent=2) + "\n", encoding="utf-8")
             (out / "security.md").write_text(render_security(review), encoding="utf-8")
@@ -656,7 +699,8 @@ def main(argv=None) -> int:
                     out.mkdir(mode=0o700)
                 report = audit_folder(root, {"name": repo, "kind": "github", "source": source, "revision": sha,
                                              "snapshot": f"Fetched to depth at most {args.history_depth}; not all branches."},
-                                      supplied, starter, args.deadline, hide, run=run, mode=args.mode, out=out, notes_out=notes, security=args.security)
+                                      supplied, starter, args.deadline, hide, run=run, mode=args.mode, out=out, notes_out=notes, security=args.security,
+                                      agentic=args.agentic, agentic_evidence=agentic_evidence)
         else:
             if "://" in args.target or args.ref:
                 raise ValueError("Use a local directory or a canonical GitHub repository URL; --ref is remote-only.")
@@ -674,9 +718,10 @@ def main(argv=None) -> int:
                 out.mkdir(mode=0o700)
             report = audit_folder(root, {"name": safe_text(root.name), "kind": "folder", "revision": revision,
                                          "snapshot": "Working directory; may differ from Git HEAD."},
-                                  supplied, starter, args.deadline, hide, run=run, mode=args.mode, out=out, notes_out=notes, security=args.security)
+                                  supplied, starter, args.deadline, hide, run=run, mode=args.mode, out=out, notes_out=notes, security=args.security,
+                                      agentic=args.agentic, agentic_evidence=agentic_evidence)
         write_reports(report, out)
-        written = "report.md and report.json"
+        written = "report.md, report.json and delegation.json"
         if args.mode == "instructor":
             write_instructor_notes(report, notes, out)
             written += ", plus instructor-notes.md (keep it separate from what you share with the student)"

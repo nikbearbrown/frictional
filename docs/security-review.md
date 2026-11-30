@@ -38,3 +38,40 @@ The pass uses no model, executes no project code, and sends nothing anywhere. It
 - [OWASP: Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) informs the human review's least privilege and approval checks.
 
 The implementation is original. It does not import third-party workflows, execute downloaded skill instructions, or inherit their permissions.
+
+## Agentic validation and blast radius
+
+[Key Terms: Validating Agentic AI](https://www.youtube.com/watch?v=l1E3zYOnPDQ) introduces 32 terms in four groups. Frictional turns each term into a review question instead of treating a checklist as proof. A model-enabled n8n export detected in the bounded source scan adds the section automatically. For tool-calling Python, MCP, or other projects not detected, opt in with `--agentic`. This still does not execute the agent. The agentic review is distinct from the optional static security findings and the learning assessment.
+
+```sh
+frictional audit ./my-agent --security --agentic --out ./agent-review
+frictional security ./my-agent --agentic-evidence ./review-evidence.json --out ./security-review
+```
+
+| Lesson group | What the report asks you to establish |
+| --- | --- |
+| From answer to action | What changes in the world, who approved it, what is recorded, and whether independent destination state agrees with the completion claim |
+| What agents lack | Who the agent serves, what it knows about its own reach, where it should defer, what data can cross contexts, and how authority is verified |
+| Failure types and lenses | Whether a targeted fix closes the problem or the design needs a boundary; use data validation, explainability, fairness, and robustness separately |
+| Multi-agent failures and controls | Test the whole chain for propagation, provenance, mistaken identity, circular checks, retries, loops and hard resource limits; distinguish a control from a lucky refusal |
+
+For each significant operation, record what was **intended**, what the approved evidence **observed**, and the **claimed enforced cap**. Keep different units and time windows separate. A run that touches one record does not show that the credential can only reach one. Ask what becomes reachable if one control fails, including read or indirect disclosure, irreversible writes, downstream fan-out, aggregate consumption, and recovery. To bound exposure, review effective tool and credential permissions, independent authorization, isolation, destinations and hard limits. Confirm any critical control from independent evidence before relying on it.
+
+Optional evidence JSON is supplied by a reviewer, not read automatically from the target. Use counts and enumerated outcomes only, never names, credentials, raw logs, or student records. Keep the underlying dated receipts and revision linkage separately. For example:
+
+```json
+{
+  "schema_version": 1,
+  "checks": {
+    "gating-condition": {"result": "gap", "basis": "source-review"},
+    "false-success-catch": {"result": "supported", "basis": "synthetic-fixture"}
+  },
+  "reach": [
+    {"action": "write", "unit": "records", "window": "per-run", "intended": 1, "observed": 4, "enforced_cap": null, "basis": "synthetic-fixture"}
+  ]
+}
+```
+
+Check keys are the hyphenated IDs listed in the generated report. Results are `supported`, `gap`, or `not-applicable`; an omitted check is **not assessed**. Bases are `source-review`, `independent-observation`, `synthetic-fixture`, or `self-report`. A self-report remains a claim, not an independent check. Supported actions are `read`, `disclose`, `write`, `delete`, `send`, `spend`, and `consume`. Units are `records`, `files`, `repositories`, `accounts`, `recipients`, `messages`, `actions`, `requests`, `tokens`, and `cents`. Windows are `per-action`, `per-run`, `per-hour`, `per-day`, and `total`. Use `null` for unknown counts. If observation exceeds intended scope or contradicts the claimed cap, the report calls it out. It does not treat a fixture or a claimed cap as a proven production bound.
+
+The lesson distinguishes course text, glossary entries, computations, simulations, illustrative data and conceptual diagrams. Its example numbers are not evaluation data. A lesson-derived criterion with nothing supplied is still unassessed.

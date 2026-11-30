@@ -220,7 +220,7 @@ def _render_v2(report):
     return lines
 
 
-def _render(report):
+def _render(report, delegation=None):
     dimensions = report["dimensions"]
     lines = [
         "# Frictional review", "", _NOTICE, "",
@@ -241,6 +241,9 @@ def _render(report):
         lines.append(f"Report for: {'the student' if report['mode'] == 'student' else 'the instructor (shareable with the student; private notes are in instructor-notes.md)'}")
     if report.get("schema_version") == 2:
         lines.extend(_render_v2(report))
+    if delegation is not None:
+        from delegation_review import markdown
+        lines.extend(["", markdown(delegation, _md)])
     lines.extend(["", "## Dimension status", ""])
     # A blocked dimension's reason is recorded in limitations as "<id>: <reason>"; show it beside the status.
     reasons = {}
@@ -270,16 +273,20 @@ def _render(report):
 
 
 def write_reports(report, out: Path):
-    """Write report.json and report.md to a new or empty output directory.
+    """Write report JSON and Markdown, plus v2 delegation JSON, to a new or empty output directory.
 
     Existing contents are not replaced. The caller chooses an output directory
     outside the assessed target; its parent must exist.
     """
     validate_report(report)
+    from delegation_review import build as delegation_plan
+    delegation = delegation_plan(report) if report["schema_version"] == 2 else None
     contents = {
         "report.json": (json.dumps(report, ensure_ascii=True, allow_nan=False, indent=2) + "\n").encode("utf-8"),
-        "report.md": _render(report).encode("utf-8"),
+        "report.md": _render(report, delegation).encode("utf-8"),
     }
+    if delegation is not None:
+        contents["delegation.json"] = (json.dumps(delegation, ensure_ascii=True, allow_nan=False, indent=2) + "\n").encode("utf-8")
     out = Path(out)
     try:
         out.mkdir(mode=0o700)
