@@ -18,6 +18,20 @@ It was built for courses where students keep a Frictional process log (`FRICTION
 - "No evidence" means the tool found no record. It does not mean the work never happened.
 - It never runs a project's code on your computer. If you add `--run`, the code runs only inside a temporary Linux container.
 
+## Before the build: proposal feedback
+
+Use the [`proposal` skill](skills/proposal/SKILL.md) with a written pitch, an authorized short video, or a transcript or timestamped notes in your coding agent. Ask for the smallest convincing demo, a test that could fail, and the evidence to capture for a strong portfolio piece. The skill reviews the plan; it does not grade or approve a project.
+
+The offline CLI checks a normalized outline and gives a planning brief:
+
+```sh
+./frictional proposal examples/proposal/campus-route.json --out proposal-review
+```
+
+Use the example as the JSON contract. Supported source kinds are `written-proposal`, `video-transcript`, `audio-transcript`, and `video-notes`. Include only sections the original proposal supports; the accepted keys are `problem`, `minimum_demo`, `alternatives`, `validation`, `feasibility`, `safety`, `human_decisions`, and `portfolio`. Each supplied section has a short paraphrased `summary` and a `locator` (line range, timestamp, or null). Leave student identifiers and raw transcripts out of the packet. Keep the report private.
+
+The CLI does not watch or transcribe videos, call a model, or assess quality. It reads only the named local JSON and writes a brief to a new directory. For contextual feedback, use the companion skill. Once there is an artifact to inspect, use `audit`.
+
 ## What Frictional does, step by step
 
 To audit a folder, run `./frictional audit FOLDER --out REPORT_FOLDER`. Frictional then works through eight steps.

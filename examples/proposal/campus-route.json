@@ -1,0 +1,8 @@
+{
+  "source_kind": "video-transcript",
+  "sections": {
+    "problem": {"summary": "Help campus visitors find a step-free route between two buildings.", "locator": "0:21"},
+    "minimum_demo": {"summary": "Show two routes on a small synthetic campus graph.", "locator": "0:49"},
+    "portfolio": {"summary": "Show a demo and explain the routing choice in the README.", "locator": "1:12"}
+  }
+}

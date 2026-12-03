@@ -555,6 +555,9 @@ def main(argv=None) -> int:
     subs.add_parser("probe", add_help=False,
                     help="in-class probes from a project's own code: make, references, freeze, receipts "
                          "(see MEASUREMENT.md, Probe receipts)")
+    prop = subs.add_parser("proposal", help="prepare a planning brief before a STEM project is built")
+    prop.add_argument("packet", type=Path, help="bounded normalized proposal JSON, not raw video or student records")
+    prop.add_argument("--out", type=Path, required=True, help="new local output directory")
     val = subs.add_parser("validate", help="validate a Frictional report JSON")
     val.add_argument("report", type=Path)
     ren = subs.add_parser("render", help="render a validated report to a new directory")
@@ -562,6 +565,11 @@ def main(argv=None) -> int:
     ren.add_argument("--out", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.action == "proposal":
+            from proposal import write_plan
+            write_plan(read_object(args.packet), args.out)
+            print("Wrote proposal-plan.md. Use the proposal skill for contextual feedback.")
+            return 0
         if args.action in {"validate", "render"}:
             report = read_object(args.report)
             validate_report(report)

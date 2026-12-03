@@ -5,6 +5,8 @@ description: Audit a local or GitHub research, software, engineering, or coursew
 
 # Frictional: evidence-first artifact and process audit
 
+If the input is a proposal for work not yet built, use the companion [`proposal` skill](../proposal/SKILL.md) for formative feedback instead of this audit.
+
 Produce a private inspection record for a human reviewer. Separate **what the artifact contains** from **what the available record shows about how the artifact was produced**. The audit is not a grade, an individual performance evaluation, a plagiarism or AI-use detector, an integrity finding, a certification, or a Genuine Learning Probability (GLP) score. It does not make any submission, publication, or reporting decision.
 
 Read [Version 1 dimension cards](references/dimensions.md) before starting. Use the original STEM rubric in the repository's base materials as historical provenance. Apply the cards as evidence prompts, not weighted criteria or a scorecard.
