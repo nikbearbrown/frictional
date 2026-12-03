@@ -18,6 +18,13 @@ It was built for courses where students keep a Frictional process log (`FRICTION
 - "No evidence" means the tool found no record. It does not mean the work never happened.
 - It never runs a project's code on your computer. If you add `--run`, the code runs only inside a temporary Linux container.
 
+## Instructor film feedback skills
+
+These are separate agent skills, not executable Frictional CLI subcommands. They draft feedback and organize evidence for instructor review. They do not assign final grades or write to Canvas.
+
+- [`grade-stem-films`](skills/grade-stem-films/SKILL.md): technical project films, where the focus is what was built, demonstrated, tested, and verified.
+- [`grade-design-films`](skills/grade-design-films/SKILL.md): game and design films, where the focus is intended experience, a shown interaction, design choices, user/playtest evidence and iteration.
+
 ## What Frictional does, step by step
 
 To audit a folder, run `./frictional audit FOLDER --out REPORT_FOLDER`. Frictional then works through eight steps.

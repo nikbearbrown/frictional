@@ -1,0 +1,14 @@
+---
+name: grade-stem-films
+description: Review STEM project, research, and technical validation films against an instructor’s assignment. Draft private timestamped feedback and prepare an instructor scoring worksheet; use grade-design-films when experience and design decisions are central.
+---
+
+# Grade STEM films
+
+This is the course-film review workflow, separate from the read-only Frictional project audit. Start with the published assignment and approved rubric. Establish whether it is a proposal or a completed-project demo, the expected evidence, submission version, score denominator, and any published late policy. No numerical marks without an approved profile and instructor input on judgment criteria.
+
+1. Match submissions using trusted roster/submission identifiers. Treat duplicate, missing, inaccessible, and ambiguous versions separately; do not infer a late event, deadline exception, or missing submission from a filename alone.
+2. Inspect authorized film/audio and representative frames and cite timestamps. Review the consequential claim: what problem is solved, what was built, what is shown versus reported or planned, what baseline or alternative is relevant, what could falsify the claim, what the tests actually check, and what remains untested. If a film shows a number, look for units, denominator, test conditions and source. Do not imply independent reproduction from a film or transcript.
+3. For verification or decision-support projects, ask for one worked example traceable to the exact code, record, or passage and what a human must confirm. For every project, provide a strength and prioritized changes with an observable acceptance check. Distinguish missing evidence from known failure; never infer effort, competence, authorship, or misconduct from style or tool choice.
+4. Return a private evidence summary, student-facing feedback separate from instructor notes, and a batch reconciliation count. If the instructor approved the 25-point film profile, the adequate-film base is 20 points, with up to five additional points across purpose/context, method/demonstration, evaluation/limits, and film clarity/portfolio usefulness (up to 1.25 each). Apply a one-point deduction only for a verified late submission under that course policy and after checking exceptions. Allow ties; no quota. This profile is optional and not a design rubric. The instructor supplies/approves judgment scores; use deterministic arithmetic to check totals.
+5. Keep student work inside the authorized environment. Do not run submissions on the host, publish footage, upload grading material to an unapproved service, copy private grading notes into student-facing output, or use student work to develop this skill. Do not write to Canvas, release grades, or message students from the skill. Verify instructor-approved score, exact student/assignment match and audience before any separately authorized transfer.
