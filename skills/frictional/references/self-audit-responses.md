@@ -10,6 +10,10 @@ Write an answerable question when the code or report shows a consequential choic
 
 Also ask concrete verification questions when warranted: what exactly could not be opened, built or checked; what command or fixture would let an independent reviewer try; which revision contains it; and what result should they expect? Separate “not run”, “not accessible to this reviewer”, and “ran and failed”. Never infer a failed test from a static audit.
 
+## Where the questions go
+
+Put them in **Open questions and responses** in the project review. Give each material question a stable project-local ID (for example, `D-01` for a design rationale and `V-01` for verification). Record the source, what would answer it, and an initial status of open. The same ID goes in the student's response record and the later review. Keep the original question visible on the rerun, even if answered. If source lines move, link the old locator and the new one; if the later review raises a materially different question, give it a new ID and mark it new. No earlier audit means no inference that a question was ignored.
+
 ## What the student submits
 
 1. Run a student-mode Frictional review on the work. Save the review reference, date and reviewed revision. Use the skill to identify material unanswered questions in the evidence and implementation.

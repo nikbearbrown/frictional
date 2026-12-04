@@ -51,6 +51,19 @@ Write `project-review.md` at the root of the private review folder. The underlyi
 
 [Independent judgment of the work, tied to the strongest evidence. State the single most important gap, one concrete next step and how to know it worked, and the confidence limit. Assess the artifact, not an individual's ability or intent.]
 
+## Open questions and responses
+
+**Reviewed revision:** [Commit or dated snapshot.]
+
+**Earlier self-audit:** [Link and revision, or not supplied.]
+
+| ID | Open-ended question and source | What would address it? | Response, evidence and status |
+|---|---|---|---|
+| D-01 | Why did you choose [A] rather than [B] at [locator]? | A short rationale tied to an actual constraint or trade-off. | Open on first audit. On a rerun, link the answer and record its disposition. |
+| V-01 | How can a reviewer check [claim] at [locator]? | A reproducible example or other appropriate independent evidence. | Open on first audit. On a rerun, distinguish an answer from an independently verified result. |
+
+[Retain original IDs and mark new questions separately. If there are no material questions, say so for the reviewed scope. Missing earlier audit: say that prior responses could not be reconciled.]
+
 ## Detailed evidence
 
 - [Static audit](static/report.md)
@@ -97,6 +110,16 @@ The held-out synthetic set contains 12 labeled deadlines. The stated pass bar wa
 ## 5. Overall assessment
 
 The prototype is useful for preparing a staff-reviewed checklist, and the shared inputs make the baseline comparison meaningful. Its main gap is exception handling. Add a separate set containing cancellations, substitutions and prose exceptions, then report misses and invented dates separately. Confidence is limited to the synthetic inputs and the recorded container run.
+
+## Open questions and responses
+
+**Earlier self-audit:** Not supplied in this example. Both questions are newly raised.
+
+| ID | Open-ended question and source | What would address it? | Response, evidence and status |
+|---|---|---|---|
+| D-01 | Why require pre-extracted text instead of accepting scanned PDFs? See the documented input format. | A short explanation of the cost, scope, or accuracy trade-off, and what users should do with a scan. | New; open. |
+| V-01 | How should the extractor handle dates superseded by a later exception? The held-out result missed two prose exceptions. | One labeled exception example and a rerun of the baseline and candidate at the same scope. | New; open. |
+
 
 ## Background references
 
