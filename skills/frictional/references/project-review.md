@@ -33,6 +33,8 @@ Write `project-review.md` at the root of the private review folder. The underlyi
 
 [Trace the approach from input to output. Distinguish planned methods from inspected implementation. State which data, permissions, accounts, credits, compute and other resources are secured, uncertain or blocked. Identify the main feasibility risk and a realistic fallback if supported. If available, identify what dated work logs, revisions, or AI-use disclosures substantiate and what they cannot establish.]
 
+**Decision rationale and self-audit responses:** [For consequential choices, what alternative was considered, why was this approach selected, and where is the rationale or evidence? For a rerun, note which earlier questions were addressed with rationale, independently rechecked, partly addressed, or remain open. Identify new questions separately. See the self-audit response procedure.]
+
 **Revision evidence:** [Inspect one or more material before → observed issue or feedback → actual change → recheck chains. Cite dated versions, linked changelog entries, diffs or outputs. If a link is missing, say which and do not claim improvement without a comparable recheck.]
 
 ## 4. Evaluation
