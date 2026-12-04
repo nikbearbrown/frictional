@@ -24,6 +24,19 @@ Do not expand access, run code, exercise attack paths, or make deployment decisi
 
 When the supplied rubric requires independent verification, an instructor or authorized assistant should be able to locate the exact work, see the claim and expected result, and check the evidence without trusting the student's narration. If a material result cannot be independently checked because the required evidence was not provided or the submission does not give reviewers usable access, flag it prominently. **That is a substantive submission deficiency and may warrant a substantial deduction under the applicable rubric.** Cite the relevant criterion, identify the specific check that was blocked, and say what would make it verifiable. Do not grade automatically, invent penalties, infer misconduct, or mark unverified functionality as failed. If the blockage is in the reviewer's tooling, permissions unrelated to the submission, or the intentionally limited audit scope, say so and do not attribute it to the student. The instructor applies any deduction and decides whether to accept corrected evidence.
 
+## Revision evidence: show what changed and why
+
+A polished first pass is not evidence of iteration. For consequential changes, have the reviewer reconstruct at least one real **before → observation → change → recheck** sequence:
+
+- **Before:** A pinned revision, dated draft, initial output, or first prediction. State the original behavior or assumption.
+- **Trigger:** An observed test failure, reviewer feedback, usability finding, unexpected result, or deliberate comparison. Name the evidence and why it mattered.
+- **Change:** A focused diff, dated changelog entry linked to the work, PR, or before/after artifact. Say what the team actually changed and, where relevant, what it rejected or rolled back. Distinguish tool assistance from the recorded human decision without trying to infer either from style.
+- **Recheck:** The same or comparable check at the new revision. Record what improved, what stayed unresolved, and any changed inputs or conditions that make the results non-comparable. A failed iteration can still be strong evidence if it is traceable and honestly reported.
+
+A changelog entry is an index to evidence, not proof by itself. Use an inspectable receipt, diff, dated draft, or reviewer record. A single final commit or missing Git history does not prove there were no revisions; alternative dated records can support the same chain. Do not grade by commit count, apparent hours, churn, or claimed AI use. If a course rubric requires documented iteration and the submitted record omits it or makes the changes unverifiable, flag the specific criterion and missing link: the instructor may apply a substantial deduction. Do not deduct automatically or treat limits introduced by the auditor's copy as student omissions.
+
+**Synthetic example:** A first build silently treated a blank amount as zero. An edge-case test showed the resulting total was wrong for the requirement. The next candidate rejects blank values with a clear error. Report the exact diff and the output of rerunning both the blank and normal cases. If the second check has not been run, label the fix proposed or inspected but unverified, not successful.
+
 ### Synthetic example
 
 **Claim:** The CSV totaler correctly handles a missing amount. **Expectation:** Unknown amounts should be rejected, not coerced to zero. **Check:** A standard-library test used one normal two-row fixture and a second fixture with a blank amount. **Observed:** The normal input totaled 15.50; the blank-input case returned 10.00 and failed the assertion. **Disposition:** The scoped normal-path claim is verified; the missing-value claim is contradicted for that fixture. This does not establish how all file formats or failures behave. **Next check:** Reject the blank with a clear error, then rerun both fixtures against the same revision.

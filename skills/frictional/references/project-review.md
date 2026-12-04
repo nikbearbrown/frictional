@@ -33,6 +33,8 @@ Write `project-review.md` at the root of the private review folder. The underlyi
 
 [Trace the approach from input to output. Distinguish planned methods from inspected implementation. State which data, permissions, accounts, credits, compute and other resources are secured, uncertain or blocked. Identify the main feasibility risk and a realistic fallback if supported. If available, identify what dated work logs, revisions, or AI-use disclosures substantiate and what they cannot establish.]
 
+**Revision evidence:** [Inspect one or more material before → observed issue or feedback → actual change → recheck chains. Cite dated versions, linked changelog entries, diffs or outputs. If a link is missing, say which and do not claim improvement without a comparable recheck.]
+
 ## 4. Evaluation
 
 [State what was measured or is planned, the comparator, and what would count as success or failure. Separate claimed results from observed static checks and executed receipts. Show sample size, conditions and limits where they affect interpretation.]
