@@ -248,3 +248,21 @@ Frictional is based on Nik Bear Brown's STEM Project Review implementation at `a
 ```sh
 python3 -B -m unittest discover -v
 ```
+
+## Defensive security review
+
+Run `frictional security ./project --out ./security-review` for a standalone local review,
+or add `--security` to the usual `frictional audit` command. It reports static risk signals
+from agent workflows, CI, Compose and Python, with a location and a suggested verification step.
+It does not run the project or assign a security or learning score.
+See the [security review guide](docs/security-review.md) for coverage and limitations.
+
+For agentic projects, `--agentic` adds a blast-radius review and a 32-term checklist
+covering real-world outcomes, authority, privacy, multi-agent failures and hard limits.
+Recognized model-enabled n8n exports add this section automatically.
+
+Every v2 `frictional audit` report includes a **suggested delegation contract** in
+`report.md` and a machine-readable delegation map in `delegation.json`. Each step
+says what the AI does, what a human does, what evidence the next step needs, and
+who owns the decision. It is a proposal for the person running the audit, not
+permission to act. See [delegation contracts](docs/delegation-contract.md).

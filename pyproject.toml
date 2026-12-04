@@ -14,7 +14,7 @@ frictional = "frictional_cli:main"
 stem-review = "stem_project_review:main"
 
 [tool.setuptools]
-py-modules = ["frictional_cli", "frictional_reporting", "process_evidence", "stem_project_review", "reporting"]
+py-modules = ["frictional_cli", "frictional_reporting", "process_evidence", "stem_project_review", "reporting", "security_review", "agentic_review", "delegation_review", "container_run", "course_evidence", "gitcli", "probe_harness", "probes"]
 
 [tool.setuptools.data-files]
 "share/frictional" = ["frictional.schema.json", "report.schema.json"]
