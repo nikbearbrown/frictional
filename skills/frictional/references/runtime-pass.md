@@ -1,0 +1,14 @@
+# Optional second pass: runtime evidence
+
+**Default: stop after static inspection.** “Audit”, “full audit”, “review the source”, and a run spec bundled in a submission do not authorize running code. Start this pass only when the user explicitly asks to execute the specified project's code or tests. Authorization for one snapshot or command does not authorize other revisions, deployment, real accounts, or live services.
+
+1. **Verify eligibility after the static pass.** Use the same pinned revision or frozen, authorized local snapshot. Check there is runnable source, an available vetted Linux image, a working Docker or Podman engine, and documented commands with a reasonable test scope. Screen the command, its referenced script, manifest hooks and required inputs for side effects. Skip anything that would probe a live service, develop or exercise an exploit, access production, require secrets, or otherwise exceed the requested review.
+2. **Prepare an explicit run spec outside the target.** Use documented commands only, with exact file/line locators and a bounded timeout. Set `network: "none"` and do not use `serve`, auto-guessed commands, or target-supplied specs without inspection. Prefer a vetted image with dependencies already available. No host execution, bind mounts, runtime socket, credentials, private datasets, or external services. The CLI has other modes; none is implied by reviewing source or authorizing this offline pass. If a safe run would require network, missing credentials, host access, or a different machine with different data access, stop and report the blocker. Do not weaken the boundary to make the test pass.
+3. **Run and keep the results separate.** Use the trusted entry point:
+   ```sh
+   ./frictional audit TARGET --out REVIEW_DIR/runtime --run --run-spec PRIVATE_SPEC.json
+   ```
+   Use a fresh output directory outside the reviewed project. For a GitHub target, use the exact same `--ref` as pass one. Do not rerun history by default; a separate explicit request for historical runs still requires the same eligibility checks for each selected revision. A setup failure is a scoped result; do not install ad hoc packages, patch the submission, or keep retrying to manufacture a pass.
+4. **Report what the receipt shows.** Record the checked snapshot, command and source, environment, and scope. Distinguish passed, failed, timed out, blocked, and not run. Prefer a short, redacted observation over raw logs. Link the receipt in the Evaluation section and revise only claims that the receipt supports or contradicts. A successful container check does not establish that all tests pass on other platforms, that an application is safe, or that a result was independently reproduced beyond those conditions.
+
+If no eligible run exists, retain the static report and describe why. Do not mark it as a failed run, and do not let the absence lower the observed quality of the artifact by itself.
