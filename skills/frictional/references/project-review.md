@@ -2,6 +2,8 @@
 
 Use this for proposals, prototypes, and completed work. It is a human-facing synthesis of the available evidence, not an extra scoring rubric. Write the executive summary last, then put it first. For each material claim, trace the supporting or conflicting evidence to a specific authorized artifact. Several pages repeating the same assertion still count as one assertion.
 
+Apply the [Computational Skepticism verification pass](computational-skepticism.md) before writing the Evaluation and Overall assessment sections.
+
 Write `project-review.md` at the root of the private review folder. The underlying CLI evidence files remain unchanged, in `static/` and, only if run, `runtime/`. If a standalone report was requested, append the redacted detailed findings after the synthesis without merging private instructor notes into it.
 
 ## Copyable template
@@ -34,6 +36,8 @@ Write `project-review.md` at the root of the private review folder. The underlyi
 ## 4. Evaluation
 
 [State what was measured or is planned, the comparator, and what would count as success or failure. Separate claimed results from observed static checks and executed receipts. Show sample size, conditions and limits where they affect interpretation.]
+
+[For consequential claims, use the Computational Skepticism verification pass: specify a falsifier, choose an independent check and record the outcome or exact blocker. In coursework, flag any material verification gap against the applicable instructor rubric without assigning a deduction.]
 
 | Claim | Evidence and locator | Reviewer check | Status |
 |---|---|---|---|
